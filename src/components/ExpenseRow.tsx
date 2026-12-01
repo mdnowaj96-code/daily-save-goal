@@ -29,12 +29,14 @@ export interface ExpenseRowItem {
 
 interface Props {
   expense: ExpenseRowItem;
+  selected?: boolean;
+  onSelect?: (id: string) => void;
   onEdit?: (id: string, date: string, description: string, amount: number, category: string) => void | Promise<void>;
   onDelete: (id: string) => void;
   onPhotoChange?: (id: string, photo: File | null) => void | Promise<void>;
 }
 
-export function ExpenseRow({ expense, onEdit, onDelete, onPhotoChange }: Props) {
+export function ExpenseRow({ expense, selected = false, onSelect, onEdit, onDelete, onPhotoChange }: Props) {
   const { categories } = useCategories();
   const [revealed, setRevealed] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -144,11 +146,31 @@ export function ExpenseRow({ expense, onEdit, onDelete, onPhotoChange }: Props) 
         </button>
       </div>
       <div
-        className={`relative bg-card px-4 py-2.5 flex items-center justify-between gap-2 transition-transform duration-200 ${revealed ? (onEdit ? "-translate-x-24" : "-translate-x-12") : "translate-x-0"}`}
-        onClick={() => revealed && setRevealed(false)}
+        className={`relative px-4 py-2.5 flex items-center justify-between gap-2 transition-transform duration-200 ${selected ? "bg-primary/5 ring-1 ring-inset ring-primary/30" : "bg-card"} ${revealed ? (onEdit ? "-translate-x-24" : "-translate-x-12") : "translate-x-0"} ${onSelect ? "cursor-pointer" : ""}`}
+        role={onSelect ? "button" : undefined}
+        tabIndex={onSelect ? 0 : undefined}
+        aria-pressed={onSelect ? selected : undefined}
+        onClick={() => {
+          if (revealed) {
+            setRevealed(false);
+            return;
+          }
+          onSelect?.(expense.id);
+        }}
+        onKeyDown={(e) => {
+          if (onSelect && (e.key === "Enter" || e.key === " ")) {
+            e.preventDefault();
+            onSelect(expense.id);
+          }
+        }}
         onDoubleClick={startEdit}
       >
         <span className="text-sm text-foreground flex items-center gap-1.5 min-w-0">
+          {onSelect && (
+            <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${selected ? "border-primary bg-primary text-primary-foreground" : "border-border text-transparent"}`} aria-hidden="true">
+              <Check className="h-3 w-3" />
+            </span>
+          )}
           {expense.receipt_path && <ReceiptImage path={expense.receipt_path} size={28} />}
           <span className="shrink-0">{getCategoryMeta(expense.category || DEFAULT_CATEGORY).emoji}</span>
           <span className="truncate">{expense.description}</span>

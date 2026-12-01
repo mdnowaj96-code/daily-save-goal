@@ -6,8 +6,12 @@ interface Expense {
   category?: string;
   receipt_path?: string | null;
 }
+import { useEffect, useState } from "react";
+import { Check, X } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Button } from "@/components/ui/button";
 import { ExpenseRow } from "@/components/ExpenseRow";
+import { sumSelectedExpenseAmounts } from "@/lib/expenseSelection";
 
 interface ExpenseListProps {
   expenses: Expense[];
@@ -18,7 +22,28 @@ interface ExpenseListProps {
 }
 
 export function ExpenseList({ expenses, onDelete, onEdit, onPhotoChange, salary = 0 }: ExpenseListProps) {
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
   const totalExpenses = expenses.reduce((sum, e) => sum + e.amount, 0);
+  const selectedCount = expenses.reduce((count, expense) => count + Number(selectedIds.has(expense.id)), 0);
+  const selectedTotal = sumSelectedExpenseAmounts(expenses, selectedIds);
+  const expenseIdsKey = expenses.map((expense) => expense.id).sort().join("|");
+
+  useEffect(() => {
+    const availableIds = new Set(expenseIdsKey ? expenseIdsKey.split("|") : []);
+    setSelectedIds((current) => {
+      const next = new Set([...current].filter((id) => availableIds.has(id)));
+      return next.size === current.size ? current : next;
+    });
+  }, [expenseIdsKey]);
+
+  const toggleSelection = (id: string) => {
+    setSelectedIds((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
   // Group by date
   const grouped = expenses.reduce<Record<string, Expense[]>>((acc, e) => {
@@ -43,7 +68,15 @@ export function ExpenseList({ expenses, onDelete, onEdit, onPhotoChange, salary 
         </div>
         <div className="divide-y">
           {grouped[date].map((expense) => (
-            <ExpenseRow key={expense.id} expense={expense} onEdit={onEdit} onDelete={onDelete} onPhotoChange={onPhotoChange} />
+            <ExpenseRow
+              key={expense.id}
+              expense={expense}
+              onEdit={onEdit}
+              onDelete={onDelete}
+              onPhotoChange={onPhotoChange}
+              selected={selectedIds.has(expense.id)}
+              onSelect={toggleSelection}
+            />
           ))}
         </div>
       </div>
@@ -80,6 +113,33 @@ export function ExpenseList({ expenses, onDelete, onEdit, onPhotoChange, salary 
               {olderDates.map(renderDateBlock)}
             </div>
           </ScrollArea>
+        </div>
+      )}
+
+      {selectedCount > 0 && (
+        <div className="flex items-center justify-between gap-3 border-t border-border/60 pt-3">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+              <Check className="h-3.5 w-3.5" />
+            </span>
+            <span className="truncate text-xs font-medium text-muted-foreground">
+              নির্বাচিত খরচ: {selectedCount.toLocaleString("bn-BD")}টি
+            </span>
+          </div>
+          <div className="flex shrink-0 items-center gap-1">
+            <span className="text-sm font-bold text-foreground">৳{selectedTotal.toLocaleString("bn-BD")}</span>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8"
+              onClick={() => setSelectedIds(new Set())}
+              aria-label="নির্বাচিত খরচের নির্বাচন মুছুন"
+              title="নির্বাচন মুছুন"
+            >
+              <X className="h-4 w-4" />
+            </Button>
+          </div>
         </div>
       )}
     </div>
