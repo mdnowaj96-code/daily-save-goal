@@ -124,7 +124,15 @@ export function ExpenseRow({ expense, selected = false, onSelect, onEdit, onDele
   }
 
   return (
-    <div className="relative overflow-hidden" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+    <div
+      className="relative overflow-hidden"
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
+      onClickCapture={(e) => {
+        if (!onSelect || revealed || (e.target instanceof Element && e.target.closest("button, [data-expense-actions]"))) return;
+        onSelect(expense.id);
+      }}
+    >
       <div className="absolute inset-y-0 right-0 flex items-stretch">
         {onEdit && (
           <button
@@ -147,29 +155,29 @@ export function ExpenseRow({ expense, selected = false, onSelect, onEdit, onDele
       </div>
       <div
         className={`relative px-4 py-2.5 flex items-center justify-between gap-2 transition-transform duration-200 ${selected ? "bg-primary/5 ring-1 ring-inset ring-primary/30" : "bg-card"} ${revealed ? (onEdit ? "-translate-x-24" : "-translate-x-12") : "translate-x-0"} ${onSelect ? "cursor-pointer" : ""}`}
-        role={onSelect ? "button" : undefined}
-        tabIndex={onSelect ? 0 : undefined}
-        aria-pressed={onSelect ? selected : undefined}
         onClick={() => {
           if (revealed) {
             setRevealed(false);
-            return;
-          }
-          onSelect?.(expense.id);
-        }}
-        onKeyDown={(e) => {
-          if (onSelect && (e.key === "Enter" || e.key === " ")) {
-            e.preventDefault();
-            onSelect(expense.id);
           }
         }}
         onDoubleClick={startEdit}
       >
         <span className="text-sm text-foreground flex items-center gap-1.5 min-w-0">
           {onSelect && (
-            <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${selected ? "border-primary bg-primary text-primary-foreground" : "border-border text-transparent"}`} aria-hidden="true">
-              <Check className="h-3 w-3" />
-            </span>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              className={`h-4 w-4 shrink-0 rounded-full p-0 ${selected ? "border-primary bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground" : "border-border"}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                onSelect(expense.id);
+              }}
+              aria-label={selected ? "নির্বাচন বাতিল করুন" : "খরচ নির্বাচন করুন"}
+              aria-pressed={selected}
+            >
+              <Check className={`h-3 w-3 ${selected ? "opacity-100" : "opacity-0"}`} />
+            </Button>
           )}
           {expense.receipt_path && <ReceiptImage path={expense.receipt_path} size={28} />}
           <span className="shrink-0">{getCategoryMeta(expense.category || DEFAULT_CATEGORY).emoji}</span>
