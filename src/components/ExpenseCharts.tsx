@@ -162,9 +162,21 @@ export function ExpenseCharts({ expenses, history = [], currentMonth, onDeleteEx
   const [openMonthCat, setOpenMonthCat] = useState<string | null>(null);
   const [openCategory, setOpenCategory] = useState<string | null>(null);
   const [selectedDay, setSelectedDay] = useState<{ day: number; amount: number } | null>(null);
+  const [selectedExpenseIds, setSelectedExpenseIds] = useState<Set<string>>(() => new Set());
   const dailyPanelRef = useRef<HTMLDivElement>(null);
   const monthlyPanelRef = useRef<HTMLDivElement>(null);
   const hasAutoSelected = useRef(false);
+
+  const toggleExpenseSelection = (id: string) => {
+    setSelectedExpenseIds((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const clearExpenseSelection = () => setSelectedExpenseIds(new Set());
 
   useEffect(() => {
     if (!selectedDay) return;
@@ -174,11 +186,11 @@ export function ExpenseCharts({ expenses, history = [], currentMonth, onDeleteEx
       }
     };
     const id = setTimeout(() => {
-      document.addEventListener("mousedown", handleClick);
+      document.addEventListener("click", handleClick);
     }, 0);
     return () => {
       clearTimeout(id);
-      document.removeEventListener("mousedown", handleClick);
+      document.removeEventListener("click", handleClick);
     };
   }, [selectedDay]);
 
@@ -455,6 +467,9 @@ export function ExpenseCharts({ expenses, history = [], currentMonth, onDeleteEx
               <div className="mt-4">
                 <ExpenseList
                   expenses={expenses}
+                  selectedIds={selectedExpenseIds}
+                  onToggleSelection={toggleExpenseSelection}
+                  onClearSelection={clearExpenseSelection}
                   onDelete={onDeleteExpense}
                   onEdit={onEditExpense}
                   onPhotoChange={onPhotoChange}

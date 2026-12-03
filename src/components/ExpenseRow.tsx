@@ -170,7 +170,7 @@ export function ExpenseRow({ expense, selected = false, onSelect, onEdit, onDele
               size="icon"
               className={`h-4 w-4 shrink-0 rounded-full p-0 ${selected ? "border-primary bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground" : "border-border"}`}
               onClick={(e) => {
-                e.stopPropagation();
+                e.preventDefault();
                 onSelect(expense.id);
               }}
               aria-label={selected ? "নির্বাচন বাতিল করুন" : "খরচ নির্বাচন করুন"}

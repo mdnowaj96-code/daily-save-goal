@@ -6,7 +6,6 @@ interface Expense {
   category?: string;
   receipt_path?: string | null;
 }
-import { useEffect, useState } from "react";
 import { Check, X } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
@@ -15,35 +14,19 @@ import { sumSelectedExpenseAmounts } from "@/lib/expenseSelection";
 
 interface ExpenseListProps {
   expenses: Expense[];
+  selectedIds: ReadonlySet<string>;
+  onToggleSelection: (id: string) => void;
+  onClearSelection: () => void;
   onDelete: (id: string) => void;
   onEdit?: (id: string, date: string, description: string, amount: number, category: string) => void | Promise<void>;
   onPhotoChange?: (id: string, photo: File | null) => void | Promise<void>;
   salary?: number;
 }
 
-export function ExpenseList({ expenses, onDelete, onEdit, onPhotoChange, salary = 0 }: ExpenseListProps) {
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
+export function ExpenseList({ expenses, selectedIds, onToggleSelection, onClearSelection, onDelete, onEdit, onPhotoChange, salary = 0 }: ExpenseListProps) {
   const totalExpenses = expenses.reduce((sum, e) => sum + e.amount, 0);
   const selectedCount = expenses.reduce((count, expense) => count + Number(selectedIds.has(expense.id)), 0);
   const selectedTotal = sumSelectedExpenseAmounts(expenses, selectedIds);
-  const expenseIdsKey = expenses.map((expense) => expense.id).sort().join("|");
-
-  useEffect(() => {
-    const availableIds = new Set(expenseIdsKey ? expenseIdsKey.split("|") : []);
-    setSelectedIds((current) => {
-      const next = new Set([...current].filter((id) => availableIds.has(id)));
-      return next.size === current.size ? current : next;
-    });
-  }, [expenseIdsKey]);
-
-  const toggleSelection = (id: string) => {
-    setSelectedIds((current) => {
-      const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  };
 
   // Group by date
   const grouped = expenses.reduce<Record<string, Expense[]>>((acc, e) => {
@@ -75,7 +58,7 @@ export function ExpenseList({ expenses, onDelete, onEdit, onPhotoChange, salary 
               onDelete={onDelete}
               onPhotoChange={onPhotoChange}
               selected={selectedIds.has(expense.id)}
-              onSelect={toggleSelection}
+              onSelect={onToggleSelection}
             />
           ))}
         </div>
@@ -133,7 +116,7 @@ export function ExpenseList({ expenses, onDelete, onEdit, onPhotoChange, salary 
               variant="ghost"
               size="icon"
               className="h-8 w-8"
-              onClick={() => setSelectedIds(new Set())}
+              onClick={onClearSelection}
               aria-label="নির্বাচিত খরচের নির্বাচন মুছুন"
               title="নির্বাচন মুছুন"
             >
