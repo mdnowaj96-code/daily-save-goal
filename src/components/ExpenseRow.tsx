@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Pencil, Trash2, Check, X, ImagePlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -48,11 +48,16 @@ export function ExpenseRow({ expense, selected = false, onSelect, onEdit, onDele
   const startX = useRef<number | null>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
 
+  useEffect(() => {
+    if (selected) setRevealed(false);
+  }, [selected]);
+
   const onTouchStart = (e: React.TouchEvent) => { startX.current = e.touches[0].clientX; };
   const onTouchEnd = (e: React.TouchEvent) => {
     if (startX.current === null) return;
     const dx = e.changedTouches[0].clientX - startX.current;
-    if (dx < -40) setRevealed(true);
+    if (selected) setRevealed(false);
+    else if (dx < -40) setRevealed(true);
     else if (dx > 40) setRevealed(false);
     startX.current = null;
   };
@@ -134,7 +139,7 @@ export function ExpenseRow({ expense, selected = false, onSelect, onEdit, onDele
       }}
     >
       <div className="absolute inset-y-0 right-0 flex items-stretch">
-        {onEdit && (
+        {!selected && onEdit && (
           <button
             type="button"
             onClick={startEdit}
@@ -144,17 +149,19 @@ export function ExpenseRow({ expense, selected = false, onSelect, onEdit, onDele
             <Pencil className="h-4 w-4" />
           </button>
         )}
-        <button
-          type="button"
-          onClick={() => { setRevealed(false); setConfirmOpen(true); }}
-          className="px-4 bg-destructive text-destructive-foreground flex items-center"
-          aria-label="মুছুন"
-        >
-          <Trash2 className="h-4 w-4" />
-        </button>
+        {!selected && (
+          <button
+            type="button"
+            onClick={() => { setRevealed(false); setConfirmOpen(true); }}
+            className="px-4 bg-destructive text-destructive-foreground flex items-center"
+            aria-label="মুছুন"
+          >
+            <Trash2 className="h-4 w-4" />
+          </button>
+        )}
       </div>
       <div
-        className={`relative px-4 py-2.5 flex items-center justify-between gap-2 transition-transform duration-200 ${selected ? "bg-primary/5 ring-1 ring-inset ring-primary/30" : "bg-card"} ${revealed ? (onEdit ? "-translate-x-24" : "-translate-x-12") : "translate-x-0"} ${onSelect ? "cursor-pointer" : ""}`}
+        className={`relative px-4 py-2.5 flex items-center justify-between gap-2 transition-transform duration-200 ${selected ? "bg-primary/5 ring-1 ring-inset ring-primary/30" : "bg-card"} ${revealed && !selected ? (onEdit ? "-translate-x-24" : "-translate-x-12") : "translate-x-0"} ${onSelect ? "cursor-pointer" : ""}`}
         onClick={() => {
           if (revealed) {
             setRevealed(false);
