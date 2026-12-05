@@ -80,6 +80,36 @@ export function ExpenseList({ expenses, selectedIds, onToggleSelection, onClearS
         )}
       </div>
 
+      {selectedCount > 0 && (
+        <div aria-live="polite" className="flex items-center justify-between gap-3 border-y border-primary/30 bg-primary/5 px-3 py-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+              <Check className="h-3.5 w-3.5" />
+            </span>
+            <span className="truncate text-xs font-medium text-muted-foreground">
+              নির্বাচিত খরচ: {selectedCount.toLocaleString("bn-BD")}টি
+            </span>
+          </div>
+          <div className="flex shrink-0 items-center gap-1">
+            <div className="text-right">
+              <span className="block text-[10px] text-muted-foreground">মোট যোগফল</span>
+              <span className="block text-sm font-bold text-foreground">৳{selectedTotal.toLocaleString("bn-BD")}</span>
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8"
+              onClick={onClearSelection}
+              aria-label="নির্বাচিত খরচের নির্বাচন মুছুন"
+              title="নির্বাচন মুছুন"
+            >
+              <X className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      )}
+
       {sortedDates.length === 0 && (
         <p className="text-center text-sm text-muted-foreground py-8">এখনো কোনো খরচ যোগ করা হয়নি</p>
       )}
@@ -99,32 +129,6 @@ export function ExpenseList({ expenses, selectedIds, onToggleSelection, onClearS
         </div>
       )}
 
-      {selectedCount > 0 && (
-        <div className="flex items-center justify-between gap-3 border-t border-border/60 pt-3">
-          <div className="flex min-w-0 items-center gap-2">
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <Check className="h-3.5 w-3.5" />
-            </span>
-            <span className="truncate text-xs font-medium text-muted-foreground">
-              নির্বাচিত খরচ: {selectedCount.toLocaleString("bn-BD")}টি
-            </span>
-          </div>
-          <div className="flex shrink-0 items-center gap-1">
-            <span className="text-sm font-bold text-foreground">৳{selectedTotal.toLocaleString("bn-BD")}</span>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="h-8 w-8"
-              onClick={onClearSelection}
-              aria-label="নির্বাচিত খরচের নির্বাচন মুছুন"
-              title="নির্বাচন মুছুন"
-            >
-              <X className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
