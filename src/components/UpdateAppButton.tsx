@@ -4,7 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
-export function UpdateAppButton({ className }: { className?: string }) {
+export function UpdateAppButton({ className, iconClassName }: { className?: string; iconClassName?: string }) {
   const [updating, setUpdating] = useState(false);
 
   const handleUpdate = async () => {
@@ -52,7 +52,7 @@ export function UpdateAppButton({ className }: { className?: string }) {
       disabled={updating}
       className={cn("gap-2 border-primary/30 text-primary hover:bg-primary/10", className)}
     >
-      <RefreshCw className={`h-4 w-4 ${updating ? "animate-spin" : ""}`} />
+      <RefreshCw className={cn("h-4 w-4", updating && "animate-spin", iconClassName)} />
       {updating ? "আপডেট হচ্ছে..." : "আপডেট করুন"}
     </Button>
   );

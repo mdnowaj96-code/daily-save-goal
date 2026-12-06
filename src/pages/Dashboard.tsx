@@ -632,7 +632,7 @@ export default function Dashboard() {
                   সঞ্চয়
                 </button>
                 <div className="my-1 h-px bg-border" />
-                <UpdateAppButton className="w-full justify-start h-9 rounded-md px-3 text-sm font-normal border-0 shadow-none hover:bg-muted" />
+                <UpdateAppButton className="w-full justify-start h-9 rounded-md px-3 text-sm font-normal border-0 shadow-none hover:bg-muted" iconClassName="text-budget-safe" />
                 <button
                   type="button"
                   onClick={() => {
@@ -641,7 +641,7 @@ export default function Dashboard() {
                   }}
                   className="w-full flex items-center gap-2 px-3 py-2 text-sm rounded-md hover:bg-muted"
                 >
-                  <CalendarCheck className="h-4 w-4" />
+                  <CalendarCheck className="h-4 w-4 text-budget-warning" />
                   মাস ক্লোজ করুন
                 </button>
                 <button
@@ -652,7 +652,7 @@ export default function Dashboard() {
                   }}
                   className="w-full flex items-center gap-2 px-3 py-2 text-sm rounded-md hover:bg-muted"
                 >
-                  <Calculator className="h-4 w-4" />
+                  <Calculator className="h-4 w-4 text-budget-steady" />
                   ক্যালকুলেটর
                 </button>
                 <button
@@ -663,7 +663,7 @@ export default function Dashboard() {
                   }}
                   className="w-full flex items-center gap-2 px-3 py-2 text-sm rounded-md hover:bg-muted"
                 >
-                  <TrendingUp className="h-4 w-4" />
+                  <TrendingUp className="h-4 w-4 text-budget-danger" />
                   খরচ তুলনা গ্রাফ
                 </button>
                 <div className="my-1 h-px bg-border" />
@@ -673,7 +673,7 @@ export default function Dashboard() {
                   className="w-full flex items-center justify-between gap-2 px-3 py-2 text-sm rounded-md hover:bg-muted"
                 >
                   <span className="flex items-center gap-2">
-                    {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                    {isDark ? <Sun className="h-4 w-4 text-budget-warning" /> : <Moon className="h-4 w-4 text-primary" />}
                     ডার্ক মুড
                   </span>
                   <span
